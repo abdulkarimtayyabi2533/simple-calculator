@@ -1,15 +1,10 @@
-/* Day 26 — Simple Calculator — "Cobalt lemon glass" (DRAFT, NOT pushed)
-   Prepared 2026-12-13 for the 2026-12-14 14:30 PKT streak run.
-   Apply by replacing ~/workspace/simple-calculator/style.css with this file,
-   then push via the token helper as the cron definition instructs.
-   Only style.css changes; index.html / script.js untouched, so all
-   functionality stays the same. Same selectors as the current live
-   style.css (Day 23, Wine berry glass).
-   Distinct from all 25 shipped themes in streak-state.json: no cobalt
-   blue with lemon-yellow equals theme has shipped; arctic glacier
-   (Day 14) was icy light blue/white with sky-blue operators, ocean
-   sapphire (Day 4) was deep blue/cyan on Tic Tac Toe, and sunshine
-   lemon (Day 11) was a bright lemon/amber background. */
+/* Day 29 — Simple Calculator — "Forest mint glass" (DRAFT, NOT pushed)
+   Prepared 2026-12-13 for the 2026-12-17 14:30 PKT streak run.
+   Forest-green animated gradient background, frosted mint-white glass card, pale mint display with green glow, green gradient operator buttons and lime equals button.
+   Only style.css changes; index.html / script.js untouched.
+   Same selectors as the current live style.css; braces verified balanced.
+   Theme name checked unused against Days 1-25 in streak-state.json and
+   against the other prepared final-week drafts (Days 26-31). */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,10 +14,10 @@ body {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(600px 400px at 15% 20%, rgba(37, 99, 235, 0.55), transparent 60%),
-    radial-gradient(500px 400px at 85% 80%, rgba(250, 204, 21, 0.45), transparent 60%),
-    radial-gradient(700px 500px at 80% 10%, rgba(219, 234, 254, 0.90), transparent 60%),
-    #dbeafe;
+    radial-gradient(600px 400px at 15% 20%, rgba(22, 163, 74, 0.55), transparent 60%),
+    radial-gradient(500px 400px at 85% 80%, rgba(132, 204, 22, 0.45), transparent 60%),
+    radial-gradient(700px 500px at 80% 10%, rgba(220, 252, 231, 0.90), transparent 60%),
+    #dcfce7;
   background-size: 200% 200%;
   animation: aurora 14s ease-in-out infinite alternate;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -37,13 +32,13 @@ body {
 .calculator {
   width: 100%;
   max-width: 360px;
-  background: rgba(239, 246, 255, 0.65);
+  background: rgba(240, 253, 244, 0.65);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(29, 78, 216, 0.35);
+  border: 1px solid rgba(22, 101, 52, 0.35);
   border-radius: 28px;
   padding: 20px;
-  box-shadow: 0 24px 60px rgba(30, 58, 138, 0.35), 0 0 40px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 24px 60px rgba(5, 46, 22, 0.35), 0 0 40px rgba(22, 163, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   animation: rise-in 0.5s ease both;
 }
 
@@ -53,30 +48,30 @@ body {
 }
 
 .display {
-  background: rgba(254, 249, 195, 0.75);
-  border: 1px solid rgba(29, 78, 216, 0.25);
+  background: rgba(236, 252, 203, 0.75);
+  border: 1px solid rgba(22, 101, 52, 0.25);
   border-radius: 18px;
   padding: 20px 16px;
   margin-bottom: 16px;
   text-align: right;
   min-height: 96px;
   overflow: hidden;
-  box-shadow: inset 0 2px 12px rgba(30, 58, 138, 0.14);
+  box-shadow: inset 0 2px 12px rgba(5, 46, 22, 0.14);
 }
 
 .history {
-  color: #2563eb;
+  color: #16a34a;
   font-size: 16px;
   min-height: 22px;
   word-break: break-all;
 }
 
 .current {
-  color: #1e3a8a;
+  color: #052e16;
   font-size: 40px;
   font-weight: 600;
   word-break: break-all;
-  text-shadow: 0 0 24px rgba(250, 204, 21, 0.75);
+  text-shadow: 0 0 24px rgba(132, 204, 22, 0.75);
 }
 
 .buttons {
@@ -86,7 +81,7 @@ body {
 }
 
 .btn {
-  border: 1px solid rgba(30, 58, 138, 0.14);
+  border: 1px solid rgba(5, 46, 22, 0.14);
   border-radius: 16px;
   padding: 18px 0;
   font-size: 20px;
@@ -96,10 +91,10 @@ body {
 }
 
 .btn:active { transform: scale(0.94); }
-.btn:hover { filter: brightness(1.12); box-shadow: 0 6px 18px rgba(30, 58, 138, 0.28); }
+.btn:hover { filter: brightness(1.12); box-shadow: 0 6px 18px rgba(5, 46, 22, 0.28); }
 
-.btn.number { background: rgba(255, 255, 255, 0.70); color: #1e3a8a; }
-.btn.utility { background: rgba(191, 219, 254, 0.65); color: #1e3a8a; }
-.btn.operator { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.50); }
-.btn.equals { background: linear-gradient(135deg, #fde047, #eab308); color: #1e3a8a; box-shadow: 0 4px 18px rgba(234, 179, 8, 0.55); }
+.btn.number { background: rgba(255, 255, 255, 0.70); color: #052e16; }
+.btn.utility { background: rgba(191, 219, 254, 0.65); color: #052e16; }
+.btn.operator { background: linear-gradient(135deg, #22c55e, #166534); color: #ffffff; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.50); }
+.btn.equals { background: linear-gradient(135deg, #bef264, #65a30d); color: #052e16; box-shadow: 0 4px 18px rgba(101, 163, 13, 0.55); }
 .btn.wide { grid-column: span 2; }
