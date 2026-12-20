@@ -1,9 +1,75 @@
-// Simple calculator: digits, +, −, ×, ÷, %, decimal, clear, backspace, equals.
+// Simple calculator: digits, +, −, ×, ÷, %, decimal, clear, backspace, equals,
+// plus a history panel of past calculations (click one to bring it back).
 // Evaluation is done with an explicit two-pass parser (no eval), respecting
 // × / ÷ before + / −.
 
 let expression = "";
 let justEvaluated = false;
+
+// --- History panel (Day 32) ---
+const HISTORY_KEY = "simple-calculator-history";
+const HISTORY_LIMIT = 20;
+let historyEntries = loadHistory();
+
+function loadHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(saved)
+      ? saved.filter((e) => e && typeof e.expression === "string" && typeof e.result === "string")
+      : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(historyEntries));
+  } catch (err) {
+    // Storage unavailable (e.g. private mode) — history still works this session.
+  }
+}
+
+function renderHistory() {
+  if (typeof document === "undefined") return;
+  const list = document.getElementById("historyList");
+  const empty = document.getElementById("historyEmpty");
+  if (!list || !empty) return;
+  list.textContent = "";
+  empty.style.display = historyEntries.length ? "none" : "block";
+  historyEntries.forEach((entry) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "history-item";
+    button.title = "Click to bring this calculation back";
+    const expr = document.createElement("span");
+    expr.className = "history-item-expression";
+    expr.textContent = entry.expression + " =";
+    const result = document.createElement("span");
+    result.className = "history-item-result";
+    result.textContent = entry.result;
+    button.append(expr, result);
+    button.addEventListener("click", () => {
+      expression = entry.expression;
+      justEvaluated = false;
+      document.getElementById("history").textContent = "";
+      render();
+    });
+    item.appendChild(button);
+    list.appendChild(item);
+  });
+}
+
+function addToHistory(expr, result) {
+  const entry = { expression: expr, result: String(result) };
+  const last = historyEntries[0];
+  if (last && last.expression === entry.expression && last.result === entry.result) return;
+  historyEntries.unshift(entry);
+  historyEntries = historyEntries.slice(0, HISTORY_LIMIT);
+  saveHistory();
+  renderHistory();
+}
 
 function evaluate(expr) {
   // Tokenise into numbers and operators.
@@ -84,10 +150,14 @@ function inputPercent() {
 }
 
 function doEquals() {
+  const solvedExpression = expression;
   const result = evaluate(expression);
   if (typeof document !== "undefined") {
     const history = document.getElementById("history");
     history.textContent = result === null ? "" : expression + " =";
+  }
+  if (result !== null && /[+−×÷]/.test(solvedExpression)) {
+    addToHistory(solvedExpression, result);
   }
   expression = result === null ? "" : String(result);
   justEvaluated = true;
@@ -95,6 +165,15 @@ function doEquals() {
 }
 
 if (typeof document !== "undefined") {
+  renderHistory();
+  const historyClear = document.getElementById("historyClear");
+  if (historyClear) {
+    historyClear.addEventListener("click", () => {
+      historyEntries = [];
+      saveHistory();
+      renderHistory();
+    });
+  }
   document.querySelectorAll(".btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.dataset.action;
