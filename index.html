@@ -37,6 +37,14 @@
     <button class="btn number" data-action="digit" data-value=".">.</button>
     <button class="btn equals" data-action="equals">=</button>
   </div>
+  <section class="history-panel" aria-label="Calculation history">
+    <div class="history-panel-header">
+      <h2>History</h2>
+      <button class="history-clear" id="historyClear" type="button">Clear</button>
+    </div>
+    <p class="history-empty" id="historyEmpty">No calculations yet. Solve something and it will appear here.</p>
+    <ul class="history-list" id="historyList"></ul>
+  </section>
 </main>
 <script src="script.js"></script>
 </body>
