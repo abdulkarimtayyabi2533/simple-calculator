@@ -1,5 +1,6 @@
 // Simple calculator: digits, +, −, ×, ÷, %, decimal, clear, backspace, equals,
-// plus a history panel of past calculations (click one to bring it back).
+// a +/− sign toggle for the current number, plus a history panel of past
+// calculations (click one to bring it back).
 // Evaluation is done with an explicit two-pass parser (no eval), respecting
 // × / ÷ before + / −.
 
@@ -77,8 +78,9 @@ function evaluate(expr) {
   let current = "";
   for (const ch of expr) {
     if ("+−×÷".includes(ch)) {
-      if (current === "" && ch === "−" && tokens.length === 0) {
-        current = "-"; // leading negative
+      if (current === "" && ch === "−" &&
+          (tokens.length === 0 || typeof tokens[tokens.length - 1] === "string")) {
+        current = "-"; // unary minus: leading, or right after an operator (sign toggle)
         continue;
       }
       if (current === "") return null;
@@ -134,6 +136,13 @@ function inputDigit(digit) {
 function inputOperator(op) {
   if (expression === "" && op !== "−") return;
   if (justEvaluated) justEvaluated = false;
+  // Drop a pending negative sign (from the +/− toggle) before switching operator.
+  if (/[+−×÷]−$/.test(expression)) expression = expression.slice(0, -1);
+  if (expression === "−" || expression === "-") {
+    if (op !== "−") return; // a lone sign can't start an operation
+    render();
+    return;
+  }
   if (/[+−×÷]$/.test(expression)) {
     expression = expression.slice(0, -1) + op;
   } else {
@@ -146,6 +155,36 @@ function inputPercent() {
   const match = expression.match(/(\d+\.?\d*)$/);
   if (!match) return;
   expression = expression.slice(0, -match[0].length) + (parseFloat(match[0]) / 100);
+  render();
+}
+
+// +/− sign toggle (Day 35): flips the sign of the number being typed, of the
+// last result, or starts/cancels a negative operand after an operator.
+function toggleSign() {
+  if (expression === "") {
+    expression = "−";
+  } else if (expression === "−" || expression === "-") {
+    expression = "";
+  } else {
+    const match = expression.match(/(\d+\.?\d*)$/);
+    if (match) {
+      const start = expression.length - match[0].length;
+      const before = expression[start - 1];
+      const beforeBefore = expression[start - 2];
+      const isUnaryMinus = (before === "−" || before === "-") &&
+        (start - 1 === 0 || "+−×÷".includes(beforeBefore));
+      expression = isUnaryMinus
+        ? expression.slice(0, start - 1) + match[0]
+        : expression.slice(0, start) + "−" + match[0];
+    } else if (/[+−×÷]−$/.test(expression)) {
+      expression = expression.slice(0, -1); // cancel the pending negative sign
+    } else if (/[+−×÷]$/.test(expression)) {
+      expression += "−"; // next operand will be negative
+    } else {
+      return;
+    }
+  }
+  justEvaluated = false;
   render();
 }
 
@@ -182,6 +221,7 @@ if (typeof document !== "undefined") {
       else if (action === "clear") { expression = ""; justEvaluated = false; document.getElementById("history").textContent = ""; render(); }
       else if (action === "backspace") { expression = expression.slice(0, -1); render(); }
       else if (action === "percent") inputPercent();
+      else if (action === "sign") toggleSign();
       else if (action === "equals") doEquals();
     });
   });
@@ -192,6 +232,7 @@ if (typeof document !== "undefined") {
     else if (e.key === "*") inputOperator("×");
     else if (e.key === "/") { e.preventDefault(); inputOperator("÷"); }
     else if (e.key === "%") inputPercent();
+    else if (e.key === "n" || e.key === "N") toggleSign();
     else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); doEquals(); }
     else if (e.key === "Backspace") expression = expression.slice(0, -1), render();
     else if (e.key === "Escape") { expression = ""; render(); }
