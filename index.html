@@ -11,6 +11,13 @@
   <div class="display">
     <div class="history" id="history"></div>
     <div class="current" id="display">0</div>
+    <div class="memory-indicator" id="memoryIndicator" aria-live="polite"></div>
+  </div>
+  <div class="memory-row" role="group" aria-label="Memory keys">
+    <button class="memory-btn" data-memory="clear" id="memoryClear" title="Memory clear — erase the stored value">MC</button>
+    <button class="memory-btn" data-memory="recall" id="memoryRecall" title="Memory recall — bring the stored value to the display">MR</button>
+    <button class="memory-btn" data-memory="add" title="Memory add — add the current value to memory">M+</button>
+    <button class="memory-btn" data-memory="subtract" title="Memory subtract — subtract the current value from memory">M−</button>
   </div>
   <div class="buttons">
     <button class="btn utility" data-action="clear">C</button>
