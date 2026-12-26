@@ -1,6 +1,6 @@
 // Simple calculator: digits, +, −, ×, ÷, %, decimal, clear, backspace, equals,
-// a +/− sign toggle for the current number, plus a history panel of past
-// calculations (click one to bring it back).
+// a +/− sign toggle for the current number, memory keys (MC / MR / M+ / M−),
+// plus a history panel of past calculations (click one to bring it back).
 // Evaluation is done with an explicit two-pass parser (no eval), respecting
 // × / ÷ before + / −.
 
@@ -188,6 +188,93 @@ function toggleSign() {
   render();
 }
 
+// --- Memory keys (Day 38): MC clears, MR recalls, M+ adds the current
+// value to memory, M− subtracts it. The stored value survives reloads.
+const MEMORY_KEY = "simple-calculator-memory";
+let memoryValue = loadMemory();
+
+function loadMemory() {
+  try {
+    const saved = parseFloat(localStorage.getItem(MEMORY_KEY));
+    return isFinite(saved) ? saved : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function saveMemory() {
+  try {
+    if (memoryValue === null) localStorage.removeItem(MEMORY_KEY);
+    else localStorage.setItem(MEMORY_KEY, String(memoryValue));
+  } catch (err) {
+    // Storage unavailable (e.g. private mode) — memory still works this session.
+  }
+}
+
+function formatMemory(value) {
+  return String(value).replace("-", "−");
+}
+
+function renderMemory() {
+  if (typeof document === "undefined") return;
+  const indicator = document.getElementById("memoryIndicator");
+  if (indicator) {
+    indicator.textContent = memoryValue === null ? "" : "M = " + formatMemory(memoryValue);
+  }
+  const clearBtn = document.getElementById("memoryClear");
+  const recallBtn = document.getElementById("memoryRecall");
+  if (clearBtn) clearBtn.disabled = memoryValue === null;
+  if (recallBtn) recallBtn.disabled = memoryValue === null;
+}
+
+// The value M+ / M− act on: the whole expression if it evaluates
+// (so "5+3" then M+ stores 8), otherwise nothing.
+function currentValue() {
+  if (expression === "" || expression === "−" || expression === "-") return null;
+  return evaluate(expression);
+}
+
+function memoryAdd(sign) {
+  const value = currentValue();
+  if (value === null) return;
+  const next = (memoryValue === null ? 0 : memoryValue) + sign * value;
+  memoryValue = Math.round(next * 1e10) / 1e10;
+  saveMemory();
+  renderMemory();
+}
+
+function memoryRecall() {
+  if (memoryValue === null) return;
+  const recalled = formatMemory(memoryValue);
+  if (justEvaluated || expression === "") {
+    expression = recalled;
+  } else if (/[+−×÷]−$/.test(expression)) {
+    expression = expression.slice(0, -1) + recalled; // replace pending negative sign
+  } else if (/[+−×÷]$/.test(expression)) {
+    expression += recalled; // recalled value becomes the next operand
+  } else {
+    // Replace the number being typed (and its unary minus, if any).
+    const match = expression.match(/(\d+\.?\d*)$/);
+    if (!match) return;
+    let start = expression.length - match[0].length;
+    const before = expression[start - 1];
+    const beforeBefore = expression[start - 2];
+    if ((before === "−" || before === "-") &&
+        (start - 1 === 0 || "+−×÷".includes(beforeBefore))) {
+      start -= 1;
+    }
+    expression = expression.slice(0, start) + recalled;
+  }
+  justEvaluated = false;
+  render();
+}
+
+function memoryClear() {
+  memoryValue = null;
+  saveMemory();
+  renderMemory();
+}
+
 function doEquals() {
   const solvedExpression = expression;
   const result = evaluate(expression);
@@ -205,6 +292,16 @@ function doEquals() {
 
 if (typeof document !== "undefined") {
   renderHistory();
+  renderMemory();
+  document.querySelectorAll(".memory-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.memory;
+      if (action === "clear") memoryClear();
+      else if (action === "recall") memoryRecall();
+      else if (action === "add") memoryAdd(1);
+      else if (action === "subtract") memoryAdd(-1);
+    });
+  });
   const historyClear = document.getElementById("historyClear");
   if (historyClear) {
     historyClear.addEventListener("click", () => {
