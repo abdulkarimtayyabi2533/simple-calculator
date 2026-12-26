@@ -185,3 +185,39 @@ body {
   font-weight: 700;
   word-break: break-all;
 }
+
+/* Day 38 — Memory keys (MC / MR / M+ / M−), matching the forest mint theme. */
+.display { position: relative; }
+
+.memory-indicator {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  color: #166534;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.memory-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.memory-btn {
+  border: 1px solid rgba(22, 101, 52, 0.30);
+  border-radius: 12px;
+  background: rgba(220, 252, 231, 0.70);
+  color: #14532d;
+  padding: 9px 0;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.memory-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.memory-btn:active:not(:disabled) { transform: scale(0.94); }
+.memory-btn:disabled { opacity: 0.35; cursor: default; }
