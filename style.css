@@ -221,3 +221,21 @@ body {
 .memory-btn:hover:not(:disabled) { filter: brightness(1.08); }
 .memory-btn:active:not(:disabled) { transform: scale(0.94); }
 .memory-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Day 41 — Copy result button, matching the forest mint theme. */
+.copy-btn {
+  width: 100%;
+  border: 1px solid rgba(22, 101, 52, 0.30);
+  border-radius: 12px;
+  background: rgba(220, 252, 231, 0.70);
+  color: #14532d;
+  padding: 9px 0;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.copy-btn:hover { filter: brightness(1.08); }
+.copy-btn:active { transform: scale(0.97); }
