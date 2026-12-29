@@ -1,6 +1,7 @@
 // Simple calculator: digits, +, −, ×, ÷, %, decimal, clear, backspace, equals,
 // a +/− sign toggle for the current number, memory keys (MC / MR / M+ / M−),
-// plus a history panel of past calculations (click one to bring it back).
+// a copy-result button, plus a history panel of past calculations
+// (click one to bring it back).
 // Evaluation is done with an explicit two-pass parser (no eval), respecting
 // × / ÷ before + / −.
 
@@ -275,6 +276,59 @@ function memoryClear() {
   renderMemory();
 }
 
+// --- Copy result (Day 41): copies the evaluated numeric value (so "5×3"
+// copies "15", and a negative copies with a plain ASCII hyphen), never the
+// raw expression text. Empty / incomplete / invalid expressions copy nothing.
+let copyFeedbackTimer = null;
+
+function showCopyFeedback(button, text) {
+  if (!button) return;
+  if (!button.dataset.label) button.dataset.label = button.textContent;
+  button.textContent = text;
+  clearTimeout(copyFeedbackTimer);
+  copyFeedbackTimer = setTimeout(() => {
+    button.textContent = button.dataset.label;
+  }, 1400);
+}
+
+function copyWithFallback(text) {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (err) {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+  return ok;
+}
+
+async function copyResult(button) {
+  const value = currentValue();
+  if (value === null) {
+    showCopyFeedback(button, "Nothing to copy");
+    return;
+  }
+  const text = String(value); // numeric value: ASCII hyphen for negatives
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      copied = false; // fall through to the textarea fallback
+    }
+  }
+  if (!copied) copied = copyWithFallback(text);
+  showCopyFeedback(button, copied ? "✓ Copied" : "Copy failed");
+}
+
 function doEquals() {
   const solvedExpression = expression;
   const result = evaluate(expression);
@@ -302,6 +356,8 @@ if (typeof document !== "undefined") {
       else if (action === "subtract") memoryAdd(-1);
     });
   });
+  const copyBtn = document.getElementById("copyResult");
+  if (copyBtn) copyBtn.addEventListener("click", () => copyResult(copyBtn));
   const historyClear = document.getElementById("historyClear");
   if (historyClear) {
     historyClear.addEventListener("click", () => {
