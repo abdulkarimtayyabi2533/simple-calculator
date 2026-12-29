@@ -8,4 +8,6 @@ Features: digits, addition, subtraction, multiplication, division, percentage, d
 - **Sign toggle (+/−)** — one tap flips the current number between positive and negative (works on the number being typed, on the last result, and to start a negative operand after an operator, e.g. `5 + −3`). Keyboard: press `n`.
 - **Memory keys (MC / MR / M+ / M−)** — **M+** adds the current value to memory, **M−** subtracts it, **MR** recalls the stored value to the display (as the next operand, or replacing the number being typed), and **MC** clears it. The stored value shows as `M = …` in the display corner and survives reloads (`localStorage`).
 
+- **Copy result** — tap **⧉ Copy result** to copy the current value to the clipboard. It copies the evaluated number (e.g. `5×3` copies `15`, negatives use a plain `-`), ready to paste into other apps. If the expression is incomplete or invalid, nothing is copied.
+
 Open `index.html` in a browser, or use the GitHub Pages link.
