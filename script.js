@@ -1,7 +1,7 @@
 // Simple calculator: digits, +, −, ×, ÷, %, decimal, clear, backspace, equals,
 // a +/− sign toggle for the current number, memory keys (MC / MR / M+ / M−),
-// a copy-result button, plus a history panel of past calculations
-// (click one to bring it back).
+// a copy-result button, a live preview of the result while typing, plus a
+// history panel of past calculations (click one to bring it back).
 // Evaluation is done with an explicit two-pass parser (no eval), respecting
 // × / ÷ before + / −.
 
@@ -120,9 +120,31 @@ function evaluate(expr) {
   return Math.round(result * 1e10) / 1e10;
 }
 
+// --- Live expression preview (Day 44): while typing a complete expression
+// with a binary operator, show its result quietly under the display
+// (e.g. typing "5×3" shows "= 15" before equals is pressed). Read-only:
+// it never changes the expression and never adds to history.
+function hasBinaryOperator(expr) {
+  // An operator right after a digit/decimal point is binary; a leading or
+  // post-operator "−" is a unary sign, not a binary operator.
+  return /[0-9.][+−×÷]/.test(expr);
+}
+
+function updatePreview() {
+  const preview = document.getElementById("preview");
+  if (!preview) return;
+  let text = "";
+  if (!justEvaluated && expression !== "" && hasBinaryOperator(expression)) {
+    const result = evaluate(expression);
+    if (result !== null) text = "= " + String(result).replace("-", "−");
+  }
+  preview.textContent = text;
+}
+
 function render() {
   if (typeof document === "undefined") return;
   document.getElementById("display").textContent = expression || "0";
+  updatePreview();
 }
 
 function inputDigit(digit) {
