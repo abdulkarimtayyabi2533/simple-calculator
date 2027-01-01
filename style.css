@@ -74,6 +74,17 @@ body {
   text-shadow: 0 0 24px rgba(132, 204, 22, 0.75);
 }
 
+/* Day 44 — Live expression preview: quiet result line under the display.
+   Height is always reserved so the layout never jumps as it appears. */
+.preview {
+  color: #15803d;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  min-height: 24px;
+  word-break: break-all;
+}
+
 .buttons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
