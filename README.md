@@ -10,4 +10,6 @@ Features: digits, addition, subtraction, multiplication, division, percentage, d
 
 - **Copy result** — tap **⧉ Copy result** to copy the current value to the clipboard. It copies the evaluated number (e.g. `5×3` copies `15`, negatives use a plain `-`), ready to paste into other apps. If the expression is incomplete or invalid, nothing is copied.
 
+- **Live expression preview** — as you type a complete expression, its result appears quietly under the display (e.g. typing `5×3` shows `= 15` before you press equals). It stays hidden for a lone number, an incomplete expression like `5+`, or an invalid one like `5÷0`.
+
 Open `index.html` in a browser, or use the GitHub Pages link.
